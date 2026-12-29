@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="My Finance Tracker" />
+  <title>My Finance Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="icon.svg" alt="My Finance Tracker" class="auth-logo" style="display:block;" />
+        <h2>My Finance Tracker</h2>
+        <p id="authSubtitle">Sign in to access your expenses &amp; budgets</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Create Account</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="field">
+          <label for="authUserId">User ID</label>
+          <input type="text" id="authUserId" class="input" placeholder="e.g. ankit" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" class="input" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <div id="authError" class="auth-error" style="display:none;"></div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full" style="min-height:42px;font-size:14.5px;">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        <span id="authSyncInfo" class="sync-pill">● Local Device Storage</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" style="display:none;">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg" alt="Logo" class="brand-icon" />
+        <div>
+          <h1>My Finance Tracker</h1>
+          <div class="brand-sub" id="syncStatusText">Local Storage</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="activeUserBadge" class="user-badge">@user</span>
+        <button type="button" id="logoutBtn" class="btn btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <!-- Desktop Top Tabs -->
+    <nav class="tabs-bar desktop-only">
+      <button class="tab-btn active" data-tab="daily">Daily Tracker</button>
+      <button class="tab-btn" data-tab="income">Income</button>
+      <button class="tab-btn" data-tab="weekly">Weekly Analysis</button>
+      <button class="tab-btn" data-tab="monthly">Monthly Dashboard</button>
+      <button class="tab-btn" data-tab="yearly">Yearly Calendar</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </nav>
+
+    <main class="container">
+      <!-- TAB 1: DAILY EXPENSE TRACKER -->
+      <section id="tab-daily" class="tab-panel active">
+        <div class="card">
+          <div class="card-title">
+            <span>Add Expense</span>
+            <span class="hint-text">Category auto-sets Type</span>
+          </div>
+          <form id="quickAddForm" class="quick-add-grid">
+            <div class="field">
+              <label for="addDate">Date</label>
+              <input type="date" id="addDate" class="input" required />
+            </div>
+            <div class="field">
+              <label for="addAmount">Amount</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" id="addAmount" class="input" placeholder="0" required />
+            </div>
+            <div class="field field-full-mobile">
+              <label for="addDesc">Description</label>
+              <input type="text" id="addDesc" class="input" placeholder="e.g. saturday food, milk, RD..." required />
+            </div>
+            <div class="field">
+              <label for="addCategory">Category</label>
+              <select id="addCategory" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="addType">Type</label>
+              <select id="addType" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="addPaymentMode">Payment Mode</label>
+              <select id="addPaymentMode" class="select" required></select>
+            </div>
+            <div class="field field-full-mobile">
+              <label for="addNotes">Notes</label>
+              <input type="text" id="addNotes" class="input" placeholder="Optional notes..." />
+            </div>
+            <div class="add-btn-wrap">
+              <button type="submit" class="btn btn-primary btn-full">+ Add Expense</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="filterSearch" class="input search-input" placeholder="Search description or notes..." />
+            <select id="filterMonth" class="select">
+              <option value="">All Months</option>
+            </select>
+            <select id="filterCategory" class="select">
+              <option value="">All Categories</option>
+            </select>
+            <select id="filterType" class="select">
+              <option value="">All Types</option>
+            </select>
+            <select id="filterPayment" class="select">
+              <option value="">All Payments</option>
+            </select>
+            <button type="button" id="clearFiltersBtn" class="btn">Clear</button>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:155px;">Date</th>
+                  <th>Description</th>
+                  <th style="width:195px;">Category</th>
+                  <th class="num" style="width:105px;">Amount</th>
+                  <th style="width:145px;">Payment Mode</th>
+                  <th style="width:120px;">Type</th>
+                  <th>Notes</th>
+                  <th style="width:48px;"></th>
+                </tr>
+              </thead>
+              <tbody id="expensesTbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Card List -->
+          <div id="expensesMobileList" class="mobile-only mobile-cards"></div>
+
+          <div class="table-footer">
+            <span id="expensesCount">0 entries</span>
+            <span style="font-weight:700;color:var(--text);">Total: <span id="expensesTotal">0.00</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1B: INCOME TRACKER -->
+      <section id="tab-income" class="tab-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>Add Incoming Money</span>
+            <span class="hint-text">Default source is Salary</span>
+          </div>
+          <form id="quickAddIncomeForm" class="quick-add-grid income-add-grid">
+            <div class="field">
+              <label for="incDate">Date</label>
+              <input type="date" id="incDate" class="input" required />
+            </div>
+            <div class="field">
+              <label for="incAmount">Amount</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" id="incAmount" class="input" placeholder="0" required />
+            </div>
+            <div class="field">
+              <label for="incSource">Source</label>
+              <select id="incSource" class="select" required>
+                <option value="Salary" selected>Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Bonus">Bonus</option>
+                <option value="Business">Business</option>
+                <option value="Gift">Gift</option>
+                <option value="Refund">Refund</option>
+                <option value="Interest / Dividend">Interest / Dividend</option>
+                <option value="Other">Other</option>
+              </select>
+              <input type="text" id="incCustomSource" class="input" placeholder="Specify source (optional)..." style="display:none;margin-top:6px;" />
+            </div>
+            <div class="field field-full-mobile">
+              <label for="incNotes">Notes</label>
+              <input type="text" id="incNotes" class="input" placeholder="Optional notes (e.g. Dec salary, project)..." />
+            </div>
+            <div class="add-btn-wrap">
+              <button type="submit" class="btn btn-primary btn-full">+ Add Income</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar">
+            <select id="incFilterMonth" class="select">
+              <option value="">All Months</option>
+            </select>
+            <select id="incFilterSource" class="select">
+              <option value="">All Sources</option>
+              <option value="Salary">Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Bonus">Bonus</option>
+              <option value="Business">Business</option>
+              <option value="Gift">Gift</option>
+              <option value="Refund">Refund</option>
+              <option value="Interest / Dividend">Interest / Dividend</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="text" id="incFilterSearch" class="input search-input" placeholder="Search income notes..." />
+          </div>
+
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:165px;">Date</th>
+                  <th style="width:180px;">Source</th>
+                  <th class="num" style="width:130px;">Amount</th>
+                  <th>Notes</th>
+                  <th style="width:48px;"></th>
+                </tr>
+              </thead>
+              <tbody id="incomesTbody"></tbody>
+            </table>
+          </div>
+
+          <div id="incomesMobileList" class="mobile-only mobile-cards"></div>
+
+          <div class="table-footer">
+            <span id="incomesCount">0 entries</span>
+            <span style="font-weight:700;color:var(--green-text);">Total Received: <span id="incomesTotal">0.00</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WEEKLY ANALYSIS -->
+      <section id="tab-weekly" class="tab-panel">
+        <div class="card">
+          <div class="range-bar">
+            <div class="range-nav">
+              <button type="button" id="prevWeekBtn" class="btn">&larr; Prev</button>
+              <button type="button" id="nextWeekBtn" class="btn">Next &rarr;</button>
+            </div>
+            <div class="range-dates">
+              <input type="date" id="weeklyStart" class="input" />
+              <span>to</span>
+              <input type="date" id="weeklyEnd" class="input" />
+            </div>
+            <div class="range-limit">
+              <label for="weeklyLimitInput">Weekly Limit</label>
+              <input type="number" inputmode="decimal" id="weeklyLimitInput" class="input" style="width:105px;" />
+              <button type="button" id="saveWeeklyLimitBtn" class="btn btn-primary">Save</button>
+            </div>
+          </div>
+        </div>
+        <div id="weeklyKpis" class="kpi-grid"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Category Breakdown</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Category</th><th class="num">Actual</th><th>Type</th></tr>
+                </thead>
+                <tbody id="weeklyCatTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Weekly Budget vs Actual</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Type</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Diff</th></tr>
+                </thead>
+                <tbody id="weeklyTypeTbody"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:18px;">
+              <div class="card-title" style="margin-bottom:10px;">Daily Spend</div>
+              <div id="weeklyDailyBars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MONTHLY ANALYSIS -->
+      <section id="tab-monthly" class="tab-panel">
+        <div class="card">
+          <div class="range-bar">
+            <div class="range-dates">
+              <select id="monthlyQuickSelect" class="select"></select>
+            </div>
+            <div class="range-dates">
+              <input type="date" id="monthlyStart" class="input" />
+              <span>to</span>
+              <input type="date" id="monthlyEnd" class="input" />
+              <button type="button" id="applyMonthlyRangeBtn" class="btn btn-primary">Apply</button>
+            </div>
+          </div>
+        </div>
+        <div id="monthlyCashflowCard" class="card cashflow-card"></div>
+        <div id="monthlyKpis" class="kpi-grid"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Category Breakdown</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Category</th><th class="num">Actual</th><th>Type</th></tr>
+                </thead>
+                <tbody id="monthlyCatTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Budget vs Actual by Type</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Type</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Diff</th></tr>
+                </thead>
+                <tbody id="monthlyTypeTbody"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:18px;">
+              <div class="card-title" style="margin-bottom:10px;">Spend Split by Type</div>
+              <div id="monthlyTypeDonut" class="donut-wrap"></div>
+            </div>
+            <div style="margin-top:18px;">
+              <div class="card-title" style="margin-bottom:10px;">By Payment Mode</div>
+              <div id="monthlyPaymentBars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: YEARLY CALENDAR -->
+      <section id="tab-yearly" class="tab-panel">
+        <div class="card">
+          <div class="card-title" style="flex-wrap:wrap;">
+            <span>Yearly Salary &amp; Budget Plan</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="yearlySelect" class="select" style="width:auto;"></select>
+              <button type="button" id="addNextYearBtn" class="btn">+ Project +10%</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="yearlyBudgetsThead"></thead>
+              <tbody id="yearlyBudgetsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="flex-wrap:wrap;">
+            <span id="yearlyGridTitle">2026 Monthly Overview</span>
+            <span id="yearlyTotalBadge" style="font-size:13px;color:var(--text-muted);"></span>
+          </div>
+          <div id="yearlyTrendChart" class="trend-chart-wrap" style="margin-bottom:18px;"></div>
+          <div id="yearlyMonthGrid" class="month-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="flex-wrap:wrap;">
+            <span id="heatmapTitle">Daily Spending Calendar Heatmap</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="heatmapMonthSelect" class="select" style="width:auto;"></select>
+              <button type="button" id="openHeatmapMonthBtn" class="btn btn-sm">Open Monthly Dashboard</button>
+            </div>
+          </div>
+          <div id="yearlyHeatmapGrid" class="heatmap-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS & LISTS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">
+              <span>Category Types &amp; Budget %</span>
+              <span id="typePctTotal" class="hint-text">Total: 100%</span>
+            </div>
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type Name</th>
+                    <th class="num" style="width:88px;">Budget %</th>
+                    <th style="width:76px;">Colors</th>
+                    <th style="width:40px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="settingsTypesTbody"></tbody>
+              </table>
+            </div>
+            <form id="addTypeForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <input type="text" id="newTypeName" class="input" placeholder="New type (e.g. EMI, Travel)" style="flex:1;min-width:130px;" required />
+              <input type="number" step="0.1" min="0" max="100" id="newTypePct" class="input num" placeholder="%" style="width:72px;" value="0" required />
+              <input type="color" id="newTypeBg" value="#e0e7ff" title="Pill background" />
+              <input type="color" id="newTypeText" value="#3730a3" title="Pill text" />
+              <button type="submit" class="btn btn-primary">+ Add</button>
+            </form>
+            <button type="button" id="applyTypePctBtn" class="btn btn-sm">Apply % to All Yearly Budgets</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Category List &amp; Default Type</div>
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr><th>Category</th><th>Default Type</th><th style="width:44px;"></th></tr>
+                </thead>
+                <tbody id="settingsCategoriesTbody"></tbody>
+              </table>
+            </div>
+            <form id="addCategoryForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="text" id="newCatName" class="input" placeholder="New category name" style="flex:1;min-width:140px;" required />
+              <select id="newCatType" class="select" style="width:120px;"></select>
+              <input type="color" id="newCatBg" value="#dbeafe" title="Pill background" />
+              <input type="color" id="newCatText" value="#1e3a8a" title="Pill text" />
+              <button type="submit" class="btn btn-primary">+ Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Payment Modes</div>
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr><th>Payment Mode</th><th>Preview</th><th style="width:44px;"></th></tr>
+                </thead>
+                <tbody id="settingsPaymentsTbody"></tbody>
+              </table>
+            </div>
+            <form id="addPaymentForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px;">
+              <input type="text" id="newPmName" class="input" placeholder="New payment mode" style="flex:1;min-width:140px;" required />
+              <input type="color" id="newPmBg" value="#e2e8f0" title="Pill background" />
+              <input type="color" id="newPmText" value="#1e293b" title="Pill text" />
+              <button type="submit" class="btn btn-primary">+ Add</button>
+            </form>
+
+            <div class="card-title">General &amp; Backups</div>
+            <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px;">
+              <div class="field">
+                <label for="currencyInput">Currency</label>
+                <input type="text" id="currencyInput" class="input" style="width:85px;" />
+              </div>
+              <div class="field">
+                <label for="settingsWeeklyLimit">Weekly Limit</label>
+                <input type="number" inputmode="decimal" id="settingsWeeklyLimit" class="input" style="width:120px;" />
+              </div>
+              <button type="button" id="saveGeneralSettingsBtn" class="btn btn-primary">Save</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:12px;">
+              <label class="btn" style="cursor:pointer;">
+                Import CSV
+                <input type="file" id="csvImportInput" accept=".csv" style="display:none;" />
+              </label>
+              <button type="button" id="exportCsvBtn" class="btn">Export CSV</button>
+              <button type="button" id="exportJsonBtn" class="btn">Backup JSON</button>
+              <label class="btn" style="cursor:pointer;">
+                Restore JSON
+                <input type="file" id="jsonImportInput" accept=".json" style="display:none;" />
+              </label>
+              <button type="button" id="clearAllExpensesBtn" class="btn" style="color:var(--red-text);border-color:#fecaca;">Clear Expenses</button>
+            </div>
+
+            <div class="card-title" style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">Change Password</div>
+            <form id="changePasswordForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+              <div class="field" style="flex:1;min-width:130px;">
+                <label for="curPwInput">Current Password</label>
+                <input type="password" id="curPwInput" class="input" required />
+              </div>
+              <div class="field" style="flex:1;min-width:130px;">
+                <label for="newPwInput">New Password</label>
+                <input type="password" id="newPwInput" class="input" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav mobile-only">
+      <button type="button" class="mnav-btn active" data-tab="daily">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>Daily</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="income">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Income</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="weekly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Weekly</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="monthly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+        <span>Monthly</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="yearly">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M9 17V9m4 8V5m4 12v-4"/></svg>
+        <span>Yearly</span>
+      </button>
+      <button type="button" class="mnav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

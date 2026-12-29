@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#11734b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Rising finance bars -->
+  <rect x="116" y="292" width="56" height="104" rx="14" fill="rgba(255,255,255,0.45)"/>
+  <rect x="196" y="232" width="56" height="164" rx="14" fill="rgba(255,255,255,0.72)"/>
+  <rect x="276" y="168" width="56" height="228" rx="14" fill="#ffffff"/>
+  <!-- Upward trend arrow / coin badge -->
+  <circle cx="364" cy="144" r="54" fill="#ffe599"/>
+  <text x="364" y="163" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800" fill="#11734b">₹</text>
+</svg>
